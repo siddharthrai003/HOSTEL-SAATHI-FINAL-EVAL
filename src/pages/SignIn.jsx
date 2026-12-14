@@ -16,6 +16,7 @@ export const SignIn = () => {
   const [currentCaptcha, setCurrentCaptcha] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [captchaKey, setCaptchaKey] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // If already logged in, redirect to dashboard
   useEffect(() => {
@@ -29,8 +30,9 @@ export const SignIn = () => {
     setCaptchaInput('');
   };
 
-  const handleSignIn = (e) => {
+  const handleSignIn = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMessage('');
 
     // 1. Validate CAPTCHA
@@ -41,8 +43,10 @@ export const SignIn = () => {
       return;
     }
 
-    // 2. Perform Login verification
-    const result = login(identifier, password);
+    // 2. Perform Login verification via REST API
+    setIsSubmitting(true);
+    const result = await login(identifier, password);
+    setIsSubmitting(false);
 
     if (!result.success) {
       setErrorMessage(result.error);

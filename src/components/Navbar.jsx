@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
+import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
-import { storageService } from '../services/storageService';
+import { notificationService } from '../services/notificationService';
 import { NotificationDrawer } from './NotificationDrawer';
 
 export const Navbar = () => {
@@ -11,15 +11,20 @@ export const Navbar = () => {
   const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifPanelOpen, setNotifPanelOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  useEffect(() => {
-    const notifications = storageService.get(storageService.KEYS.NOTIFICATIONS, []);
+  const refreshUnreadCount = async () => {
+    const notifications = await notificationService.getNotifications();
     setUnreadCount(notifications.filter(n => !n.read).length);
-  }, [notifPanelOpen]);
+  };
+
+  useEffect(() => {
+    refreshUnreadCount();
+  }, [notifPanelOpen, location.pathname, user]);
 
   const handleLogout = () => {
     logout();
@@ -206,6 +211,7 @@ export const Navbar = () => {
       <NotificationDrawer
         isOpen={notifPanelOpen}
         onClose={() => setNotifPanelOpen(false)}
+        onNotificationsChange={refreshUnreadCount}
       />
     </>
   );

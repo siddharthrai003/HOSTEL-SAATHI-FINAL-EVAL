@@ -1,25 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { storageService } from '../services/storageService';
+import { notificationService } from '../services/notificationService';
 
-export const NotificationDrawer = ({ isOpen, onClose }) => {
+export const NotificationDrawer = ({ isOpen, onClose, onNotificationsChange }) => {
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
     if (isOpen) {
-      const list = storageService.get(storageService.KEYS.NOTIFICATIONS, []);
-      setNotifications(list);
+      notificationService.getNotifications().then(setNotifications);
     }
   }, [isOpen]);
 
-  const markAllAsRead = () => {
-    const updated = notifications.map(n => ({ ...n, read: true }));
+  const markAllAsRead = async () => {
+    const updated = await notificationService.markAllRead();
     setNotifications(updated);
-    storageService.set(storageService.KEYS.NOTIFICATIONS, updated);
+    if (onNotificationsChange) onNotificationsChange();
   };
 
-  const clearAll = () => {
-    setNotifications([]);
-    storageService.set(storageService.KEYS.NOTIFICATIONS, []);
+  const clearAll = async () => {
+    const updated = await notificationService.clearAll();
+    setNotifications(updated);
+    if (onNotificationsChange) onNotificationsChange();
   };
 
   if (!isOpen) return null;

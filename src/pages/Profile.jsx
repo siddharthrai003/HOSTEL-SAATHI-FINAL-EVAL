@@ -57,17 +57,21 @@ export const Profile = () => {
         return;
       }
       const reader = new FileReader();
-      reader.onload = (event) => {
+      reader.onload = async (event) => {
         const newAvatar = event.target.result;
         setFormData(prev => ({ ...prev, avatar: newAvatar }));
-        updateProfile({ ...formData, avatar: newAvatar });
-        showToast('Profile picture updated successfully!', 'fa-circle-check');
+        const result = await updateProfile({ ...formData, avatar: newAvatar });
+        if (result && result.success) {
+          showToast('Profile picture updated successfully!', 'fa-circle-check');
+        } else {
+          showToast(result?.error || 'Avatar update failed.', 'fa-triangle-exclamation');
+        }
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleProfileSubmit = (e) => {
+  const handleProfileSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim() || formData.name.trim().length < 2) {
       showToast('Name must be at least 2 characters.', 'fa-triangle-exclamation');
@@ -78,7 +82,7 @@ export const Profile = () => {
       return;
     }
 
-    const result = updateProfile(formData);
+    const result = await updateProfile(formData);
     if (result && result.success) {
       showToast('Profile updated successfully!', 'fa-circle-check');
     } else {
@@ -86,7 +90,7 @@ export const Profile = () => {
     }
   };
 
-  const handlePasswordSubmit = (e) => {
+  const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     if (!passwordData.currentPassword) {
       showToast('Please enter your current password.', 'fa-triangle-exclamation');
@@ -101,15 +105,13 @@ export const Profile = () => {
       return;
     }
 
-    // Verify against active user password
     const active = user || authService.getCurrentUser();
-    if (active && active.password && active.password !== passwordData.currentPassword) {
-      showToast('Current password does not match our records.', 'fa-triangle-exclamation');
-      return;
-    }
-
     const email = active?.email || formData.email;
-    const result = authService.resetPassword(email, passwordData.newPassword);
+    const result = await authService.resetPassword(
+      email,
+      passwordData.newPassword,
+      passwordData.currentPassword
+    );
     if (result.success) {
       showToast('Password changed successfully!', 'fa-circle-check');
       setPasswordData({ currentPassword: '', newPassword: '', confirmNewPassword: '' });

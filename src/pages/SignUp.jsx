@@ -24,6 +24,7 @@ export const SignUp = () => {
   const [currentCaptcha, setCurrentCaptcha] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [captchaKey, setCaptchaKey] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // If already logged in, redirect to dashboard
   useEffect(() => {
@@ -44,8 +45,9 @@ export const SignUp = () => {
     setCaptchaInput('');
   };
 
-  const handleSignUp = (e) => {
+  const handleSignUp = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMessage('');
 
     const { name, studentId, email, phone, block, room, password, confirmPassword } = formData;
@@ -106,8 +108,9 @@ export const SignUp = () => {
       return;
     }
 
-    // 2. Register via AuthContext
-    const result = register({
+    // 2. Register via AuthContext (REST API)
+    setIsSubmitting(true);
+    const result = await register({
       name,
       studentId,
       email,
@@ -116,6 +119,7 @@ export const SignUp = () => {
       room,
       password
     });
+    setIsSubmitting(false);
 
     if (!result.success) {
       setErrorMessage(result.error);

@@ -14,9 +14,9 @@ export const Dashboard = () => {
   const [modalOpen, setModalOpen] = useState(false);
 
   // Load student complaints on mount and whenever user changes
-  const loadData = () => {
+  const loadData = async () => {
     if (user && user.studentId) {
-      const data = complaintService.getStudentComplaints(user.studentId);
+      const data = await complaintService.getStudentComplaints(user.studentId);
       setStudentComplaints(data);
     }
   };
@@ -46,11 +46,11 @@ export const Dashboard = () => {
   const maxCategoryCount = Math.max(...Object.values(categoryCounts), 1);
 
   // Handlers
-  const handleMarkDone = (id) => {
-    const result = complaintService.markComplaintDone(id, user.studentId);
+  const handleMarkDone = async (id) => {
+    const result = await complaintService.markComplaintDone(id, user.studentId);
     if (result.success) {
       showToast(`Complaint ${id} marked as Resolved! 🟢`, 'fa-circle-check');
-      loadData();
+      await loadData();
       if (selectedComplaint && selectedComplaint.id === id) {
         setSelectedComplaint(result.complaint);
       }
@@ -59,22 +59,22 @@ export const Dashboard = () => {
     }
   };
 
-  const handleUpdateComplaint = (id, fields) => {
-    const result = complaintService.updateComplaint(id, user.studentId, fields);
+  const handleUpdateComplaint = async (id, fields) => {
+    const result = await complaintService.updateComplaint(id, user.studentId, fields);
     if (result.success) {
       showToast(`Complaint ${id} updated successfully.`, 'fa-circle-check');
-      loadData();
+      await loadData();
       setSelectedComplaint(result.complaint);
     } else {
       showToast(result.error, 'fa-triangle-exclamation');
     }
   };
 
-  const handleDeleteComplaint = (id) => {
-    const result = complaintService.deleteComplaint(id, user.studentId);
+  const handleDeleteComplaint = async (id) => {
+    const result = await complaintService.deleteComplaint(id, user.studentId);
     if (result.success) {
       showToast(`Complaint ${id} deleted successfully.`, 'fa-circle-check');
-      loadData();
+      await loadData();
       setModalOpen(false);
     } else {
       showToast(result.error, 'fa-triangle-exclamation');

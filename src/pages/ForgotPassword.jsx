@@ -14,14 +14,16 @@ export const ForgotPassword = () => {
   const [currentCaptcha, setCurrentCaptcha] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [captchaKey, setCaptchaKey] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const refreshCaptcha = () => {
     setCaptchaKey(prev => prev + 1);
     setCaptchaInput('');
   };
 
-  const handlePasswordReset = (e) => {
+  const handlePasswordReset = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMessage('');
 
     if (captchaInput.trim().toUpperCase() !== currentCaptcha.toUpperCase()) {
@@ -37,7 +39,9 @@ export const ForgotPassword = () => {
       return;
     }
 
-    const result = authService.resetPassword(email, newPassword);
+    setIsSubmitting(true);
+    const result = await authService.resetPassword(email, newPassword);
+    setIsSubmitting(false);
 
     if (!result.success) {
       setErrorMessage(result.error);

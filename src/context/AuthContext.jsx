@@ -18,16 +18,16 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
-  const login = (identifier, password) => {
-    const result = authService.loginUser(identifier, password);
+  const login = async (identifier, password) => {
+    const result = await authService.loginUser(identifier, password);
     if (result.success) {
       setUser(result.user);
     }
     return result;
   };
 
-  const register = (userData) => {
-    const result = authService.registerUser(userData);
+  const register = async (userData) => {
+    const result = await authService.registerUser(userData);
     if (result.success) {
       setUser(result.user);
     }
@@ -39,8 +39,8 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  const updateProfile = (updatedData) => {
-    const result = authService.updateProfile(updatedData);
+  const updateProfile = async (updatedData) => {
+    const result = await authService.updateProfile(updatedData);
     if (result.success) {
       setUser(result.user);
     }

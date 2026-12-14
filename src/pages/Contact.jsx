@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Captcha } from '../components/Captcha';
+import { notificationService } from '../services/notificationService';
 
 export const Contact = () => {
   const { user } = useAuth();
@@ -40,12 +41,18 @@ export const Contact = () => {
     setCaptchaInput('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (captchaInput.trim().toUpperCase() !== currentCaptcha.toUpperCase()) {
       showToast('Incorrect CAPTCHA code. Please try again.', 'fa-triangle-exclamation');
       refreshCaptcha();
+      return;
+    }
+
+    const result = await notificationService.sendContactEnquiry(formData);
+    if (!result.success) {
+      showToast(result.error || 'Failed to send enquiry.', 'fa-triangle-exclamation');
       return;
     }
 

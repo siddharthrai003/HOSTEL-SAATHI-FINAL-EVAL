@@ -24,9 +24,9 @@ export const Feedback = () => {
     '5 / 5 - Excellent Service'
   ];
 
-  const loadData = () => {
+  const loadData = async () => {
     if (user) {
-      const all = complaintService.getStudentComplaints(user.studentId);
+      const all = await complaintService.getStudentComplaints(user.studentId);
       setAllStudentComplaints(all);
 
       const resolved = all.filter(c => c.status === 'Resolved');
@@ -62,16 +62,16 @@ export const Feedback = () => {
 
   const selectedItem = resolvedComplaints.find(c => c.id === selectedId);
 
-  const handleQuickResolve = (complaintId) => {
-    const result = complaintService.markComplaintDone(complaintId, user?.studentId);
+  const handleQuickResolve = async (complaintId) => {
+    const result = await complaintService.markComplaintDone(complaintId, user?.studentId);
     if (result.success) {
       showToast(`Complaint ${complaintId} marked as Resolved! Now eligible for feedback.`, 'fa-circle-check');
-      loadData();
+      await loadData();
       setSelectedId(complaintId);
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!selectedId) {
@@ -84,7 +84,7 @@ export const Feedback = () => {
       return;
     }
 
-    const result = complaintService.submitFeedback(selectedId, user.studentId, selectedRating, comment);
+    const result = await complaintService.submitFeedback(selectedId, user.studentId, selectedRating, comment);
 
     if (result.success) {
       showToast(`Thank you! Feedback for ${selectedId} saved successfully.`, 'fa-circle-check');

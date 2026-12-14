@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 
@@ -19,6 +19,11 @@ export const ComplaintModal = ({
   const [editCategory, setEditCategory] = useState('');
   const [editPriority, setEditPriority] = useState('');
   const [editDesc, setEditDesc] = useState('');
+
+  useEffect(() => {
+    setIsEditing(false);
+    setShowDeleteConfirm(false);
+  }, [isOpen, complaint?.id]);
 
   if (!isOpen || !complaint) return null;
 

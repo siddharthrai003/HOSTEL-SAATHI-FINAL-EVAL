@@ -19,24 +19,30 @@ export const History = () => {
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
 
-  const loadData = () => {
+  const loadData = async () => {
     const studentId = user?.studentId || 'HS2024-8849';
-    const data = complaintService.getStudentComplaints(studentId);
+    const data = await complaintService.getStudentComplaints(studentId);
     setComplaints(data);
     return data;
   };
 
   useEffect(() => {
-    const list = loadData();
-    // Check if query param ?id= was passed
-    const idParam = searchParams.get('id');
-    if (idParam && list.length > 0) {
-      const found = list.find(c => c.id === idParam);
-      if (found) {
-        setSelectedComplaint(found);
-        setModalOpen(true);
+    let active = true;
+    const init = async () => {
+      const list = await loadData();
+      if (!active) return;
+      // Check if query param ?id= was passed
+      const idParam = searchParams.get('id');
+      if (idParam && list.length > 0) {
+        const found = list.find(c => c.id === idParam);
+        if (found) {
+          setSelectedComplaint(found);
+          setModalOpen(true);
+        }
       }
-    }
+    };
+    init();
+    return () => { active = false; };
   }, [user, searchParams]);
 
   // Combined Live Search & Multi-Filter Logic
@@ -60,12 +66,12 @@ export const History = () => {
     setSelectedPriority('ALL');
   };
 
-  const handleMarkDone = (id) => {
+  const handleMarkDone = async (id) => {
     const studentId = user?.studentId || 'HS2024-8849';
-    const result = complaintService.markComplaintDone(id, studentId);
+    const result = await complaintService.markComplaintDone(id, studentId);
     if (result.success) {
       showToast(`Complaint ${id} marked as Resolved! 🟢`, 'fa-circle-check');
-      loadData();
+      await loadData();
       if (selectedComplaint && selectedComplaint.id === id) {
         setSelectedComplaint(result.complaint);
       }
@@ -74,24 +80,24 @@ export const History = () => {
     }
   };
 
-  const handleUpdateComplaint = (id, fields) => {
+  const handleUpdateComplaint = async (id, fields) => {
     const studentId = user?.studentId || 'HS2024-8849';
-    const result = complaintService.updateComplaint(id, studentId, fields);
+    const result = await complaintService.updateComplaint(id, studentId, fields);
     if (result.success) {
       showToast(`Complaint ${id} updated successfully.`, 'fa-circle-check');
-      loadData();
+      await loadData();
       setSelectedComplaint(result.complaint);
     } else {
       showToast(result.error, 'fa-triangle-exclamation');
     }
   };
 
-  const handleDeleteComplaint = (id) => {
+  const handleDeleteComplaint = async (id) => {
     const studentId = user?.studentId || 'HS2024-8849';
-    const result = complaintService.deleteComplaint(id, studentId);
+    const result = await complaintService.deleteComplaint(id, studentId);
     if (result.success) {
       showToast(`Complaint ${id} deleted successfully.`, 'fa-circle-check');
-      loadData();
+      await loadData();
       setModalOpen(false);
     } else {
       showToast(result.error, 'fa-triangle-exclamation');
