@@ -7,9 +7,9 @@ Developed with:
 - **Frontend Architecture:** React (Vite, Functional Components, JSX)
 - **Routing:** React Router v6 (`react-router-dom`)
 - **State Management:** React Context API (`AuthContext`, `ThemeContext`, `ToastContext`)
-- **Persistence:** LocalStorage Service with robust JSON serialization
+- **Persistence:** LocalStorage Service with robust JSON serialization.
 - **Asynchronous Workflow:** JavaScript Promises (`new Promise()`, `resolve()`, `reject()`, `async/await`, `try/catch/finally`)
-- **Design System:** Custom Apple Minimalist CSS with Dark/Light theme mode
+- **Design System:** Custom Apple Minimalist CSS with Dark/Light theme mode.
 
 ---
 
