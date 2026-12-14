@@ -118,4 +118,13 @@ hostel-saathi/
    - `useEffect` for data loading and synchronization
    - `useContext` for shared state (Auth, Theme, Toasts)
    - `react-router-dom` v6 for client-side routing & route protection
+  
+   ---
+
+## ✨ Key Features
+
+* **Student Authentication & Guards:** Demo login with interactive CAPTCHA (`Captcha.jsx`), new student sign-up (`SignUp.jsx`), and route protection (`ProtectedRoute.jsx`) with per-student data isolation.
+* **Complaint Lifecycle:** Submit complaints via Promise-simulated workflows (`Complaint.jsx`), browse or filter past issues (`History.jsx`), and view, edit, or delete entries (`ComplaintModal.jsx`).
+* **Insights & Feedback:** Track live complaint stats and resolution charts on `Dashboard.jsx`, view real-time alerts in `NotificationDrawer.jsx`, and rate resolved issues on `Feedback.jsx`.
+* **Personalization & Support:** Toggle dark/light mode (`ThemeContext.jsx`), update profile/password details (`Profile.jsx` / `ForgotPassword.jsx`), and reach the warden's office (`Contact.jsx`).
 "# HOSTEL-SAATHI-FINAL-EVAL" 
